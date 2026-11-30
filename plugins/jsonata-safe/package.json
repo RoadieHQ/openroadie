@@ -23,7 +23,7 @@
     "clean": "roadie-cli package clean"
   },
   "dependencies": {
-    "jsonata": "^2.2.2",
+    "jsonata": "^2.3.0",
     "yaml": "^2.7.0"
   },
   "files": [
