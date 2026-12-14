@@ -14,7 +14,7 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@playwright/test": "^1.64.1",
+    "@playwright/test": "^1.66.0",
     "@roadiehq/scopes": "workspace:*",
     "@types/js-yaml": "^4.0.9",
     "js-yaml": "^4.3.3",
