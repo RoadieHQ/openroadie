@@ -4,10 +4,12 @@ import {
   type FilterFn,
   type ColumnHelper,
   type HeaderContext,
+  type RowData,
 } from '@tanstack/react-table';
 import type { ColumnConfig, TableFilterConfig } from './overview-config';
 import { compoundTableFilterValue } from './overview-config';
 import { OverviewColumnHeader } from './overview-column-header';
+import type { OverviewTableFeatures } from './overview-table-features';
 
 /**
  * Inputs the header menu needs, carried on the column `meta` so the compiled
@@ -45,9 +47,9 @@ export interface OverviewColumnMeta<T = unknown> {
  * is read from `meta.headerRender` at render time, so rebuilding `columns`
  * updates the content without remounting.
  */
-function OverviewColumnHeaderCell<T>({
+function OverviewColumnHeaderCell<T extends RowData>({
   column,
-}: HeaderContext<T, unknown>): ReactNode {
+}: HeaderContext<OverviewTableFeatures, T, unknown>): ReactNode {
   const meta = column.columnDef.meta as OverviewColumnMeta<T> | undefined;
   const render = meta?.headerRender;
   if (!render) return null;
@@ -65,7 +67,9 @@ function OverviewColumnHeaderCell<T>({
   });
 }
 
-function columnFilterFn<T>(config: ColumnConfig<T>): FilterFn<T> | undefined {
+function columnFilterFn<T extends RowData>(
+  config: ColumnConfig<T>,
+): FilterFn<OverviewTableFeatures, T> | undefined {
   const filter = config.filter;
   if (!filter) return undefined;
 
@@ -124,10 +128,10 @@ function columnFilterFn<T>(config: ColumnConfig<T>): FilterFn<T> | undefined {
  * - `width` / `headClassName` / `cellClassName` / `align` are surfaced via
  *   `meta` for the table to apply to `<th>` / `<td>`.
  */
-export function toColumnDef<T>(
+export function toColumnDef<T extends RowData>(
   config: ColumnConfig<T>,
-  helper: ColumnHelper<T>,
-): ColumnDef<T, unknown> {
+  helper: ColumnHelper<OverviewTableFeatures, T>,
+): ColumnDef<OverviewTableFeatures, T, unknown> {
   const filterFn = columnFilterFn(config);
   const meta: OverviewColumnMeta<T> = {
     label:
@@ -155,7 +159,7 @@ export function toColumnDef<T>(
   // Custom comparator over originals wins; else default sort off the accessor.
   if (config.sortingFn) {
     const sortingFn = config.sortingFn;
-    return helper.accessor(row => config.accessor?.(row) ?? null, {
+    return helper.accessor((row): unknown => config.accessor?.(row) ?? null, {
       id: config.id,
       header,
       cell,
@@ -164,9 +168,9 @@ export function toColumnDef<T>(
       enableGlobalFilter: config.searchable ?? false,
       enableColumnFilter: config.filter !== undefined,
       filterFn,
-      sortingFn: (rowA, rowB) => sortingFn(rowA.original, rowB.original),
+      sortFn: (rowA, rowB) => sortingFn(rowA.original, rowB.original),
       meta,
-    }) as ColumnDef<T, unknown>;
+    }) as ColumnDef<OverviewTableFeatures, T, unknown>;
   }
 
   if (config.accessor) {
@@ -181,7 +185,7 @@ export function toColumnDef<T>(
       enableColumnFilter: config.filter !== undefined,
       filterFn,
       meta,
-    }) as ColumnDef<T, unknown>;
+    }) as ColumnDef<OverviewTableFeatures, T, unknown>;
   }
 
   return helper.display({
@@ -194,5 +198,5 @@ export function toColumnDef<T>(
     enableColumnFilter: config.filter !== undefined,
     filterFn,
     meta,
-  }) as ColumnDef<T, unknown>;
+  }) as ColumnDef<OverviewTableFeatures, T, unknown>;
 }

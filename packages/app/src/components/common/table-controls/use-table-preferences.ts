@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { OnChangeFn, VisibilityState } from '@tanstack/react-table';
+import type { OnChangeFn, ColumnVisibilityState } from '@tanstack/react-table';
 
 const STORAGE_VERSION = 1;
 const STORAGE_PREFIX = 'openroadie.table.';
@@ -16,8 +16,8 @@ export interface UseTablePreferencesOptions {
 }
 
 export interface TablePreferencesResult {
-  columnVisibility: VisibilityState;
-  onColumnVisibilityChange: OnChangeFn<VisibilityState>;
+  columnVisibility: ColumnVisibilityState;
+  onColumnVisibilityChange: OnChangeFn<ColumnVisibilityState>;
   resetColumnVisibility: () => void;
 }
 
@@ -42,7 +42,7 @@ function isStoredTablePreferences(
 
 function defaultColumnVisibility(
   columns: readonly TablePreferenceColumn[],
-): VisibilityState {
+): ColumnVisibilityState {
   return Object.fromEntries(
     columns
       .filter(
@@ -56,7 +56,7 @@ function defaultColumnVisibility(
 function resolveColumnVisibility(
   columns: readonly TablePreferenceColumn[],
   candidate?: Record<string, unknown>,
-): VisibilityState {
+): ColumnVisibilityState {
   const next = defaultColumnVisibility(columns);
 
   for (const column of columns) {
@@ -71,8 +71,8 @@ function resolveColumnVisibility(
 }
 
 function visibilityEquals(
-  left: VisibilityState,
-  right: VisibilityState,
+  left: ColumnVisibilityState,
+  right: ColumnVisibilityState,
 ): boolean {
   const leftEntries = Object.entries(left);
   const rightEntries = Object.entries(right);
@@ -97,7 +97,7 @@ function preferenceColumnsKey(
 function readPreferences(
   storageKey: string,
   columns: readonly TablePreferenceColumn[],
-): VisibilityState {
+): ColumnVisibilityState {
   try {
     const raw = window.localStorage.getItem(storageKey);
     if (!raw) return defaultColumnVisibility(columns);
@@ -130,9 +130,10 @@ export function useTablePreferences({
     () => defaultColumnVisibility(preferenceColumns),
     [preferenceColumns],
   );
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
-    () => readPreferences(storageKey, preferenceColumns),
-  );
+  const [columnVisibility, setColumnVisibility] =
+    useState<ColumnVisibilityState>(() =>
+      readPreferences(storageKey, preferenceColumns),
+    );
 
   useEffect(() => {
     setColumnVisibility(readPreferences(storageKey, preferenceColumns));
@@ -156,7 +157,9 @@ export function useTablePreferences({
     }
   }, [columnVisibility, defaults, storageKey]);
 
-  const onColumnVisibilityChange = useCallback<OnChangeFn<VisibilityState>>(
+  const onColumnVisibilityChange = useCallback<
+    OnChangeFn<ColumnVisibilityState>
+  >(
     updater => {
       setColumnVisibility(current =>
         resolveColumnVisibility(

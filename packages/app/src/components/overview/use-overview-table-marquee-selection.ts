@@ -7,7 +7,8 @@ import {
   type RefObject,
   type MutableRefObject,
 } from 'react';
-import type { Table } from '@tanstack/react-table';
+import type { RowData, Table } from '@tanstack/react-table';
+import type { OverviewTableFeatures } from './overview-table-features';
 import {
   applyMarqueeRowSelection,
   clientRectToMarqueeOverlayRect,
@@ -36,13 +37,13 @@ type DragState = {
   active: boolean;
 };
 
-export function useOverviewTableMarqueeSelection<T>({
+export function useOverviewTableMarqueeSelection<T extends RowData>({
   scrollBodyRef,
   getTable,
   lastSelectedRowIdRef,
 }: {
   scrollBodyRef: RefObject<HTMLDivElement | null>;
-  getTable: () => Table<T> | null;
+  getTable: () => Table<OverviewTableFeatures, T> | null;
   lastSelectedRowIdRef: MutableRefObject<string>;
 }) {
   const dragStateRef = useRef<DragState | null>(null);
