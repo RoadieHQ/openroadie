@@ -16,16 +16,16 @@
 
 import { useCallback, useRef } from 'react';
 import { useLocalStorage } from 'react-use';
-import type { OnChangeFn, VisibilityState } from '@tanstack/react-table';
+import type { OnChangeFn, ColumnVisibilityState } from '@tanstack/react-table';
 import { getWorkspaceStorageScopeKey } from '../../../api/workspace-scope';
 
 const STORAGE_KEY_PREFIX = 'roadie.data-sources.objects.columns.';
 
 interface UseObjectColumnVisibilityResult {
   /** TanStack visibility state: column id → visible (absent = visible). */
-  columnVisibility: VisibilityState;
+  columnVisibility: ColumnVisibilityState;
   /** Wire straight into `useReactTable`'s `onColumnVisibilityChange`. */
-  onColumnVisibilityChange: OnChangeFn<VisibilityState>;
+  onColumnVisibilityChange: OnChangeFn<ColumnVisibilityState>;
   setColumnVisible: (columnId: string, visible: boolean) => void;
 }
 
@@ -38,13 +38,15 @@ export function useObjectColumnVisibility(
   const workspaceKey = getWorkspaceStorageScopeKey();
   const scopeSuffix =
     workspaceKey === '__organization__' ? '' : `${workspaceKey}.`;
-  const [stored, setStored] = useLocalStorage<VisibilityState>(
+  const [stored, setStored] = useLocalStorage<ColumnVisibilityState>(
     `${STORAGE_KEY_PREFIX}${scopeSuffix}${datasourceId}`,
   );
-  const ref = useRef<VisibilityState>(stored ?? {});
+  const ref = useRef<ColumnVisibilityState>(stored ?? {});
   ref.current = stored ?? {};
 
-  const onColumnVisibilityChange = useCallback<OnChangeFn<VisibilityState>>(
+  const onColumnVisibilityChange = useCallback<
+    OnChangeFn<ColumnVisibilityState>
+  >(
     updater => {
       setStored(typeof updater === 'function' ? updater(ref.current) : updater);
     },

@@ -17,16 +17,14 @@
 import { PaginationFooter } from '@roadiehq/ui/pagination';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  useReactTable,
-  getCoreRowModel,
-  getExpandedRowModel,
+  useTable,
   flexRender,
   type ColumnSizingState,
   type ExpandedState,
   type OnChangeFn,
   type PaginationState,
   type SortingState,
-  type VisibilityState,
+  type ColumnVisibilityState,
 } from '@tanstack/react-table';
 import { TableBody, TableCell, TableHead, TableRow } from '@roadiehq/ui/table';
 import { TooltipProvider } from '@roadiehq/ui/tooltip';
@@ -47,6 +45,7 @@ import {
   CELL_TOOLTIP_DELAY_MS,
   ObjectPeekPanel,
   dataSourceObjectsColumns,
+  dataSourceObjectsTableFeatures,
 } from './table';
 import type { DataSourceObjectRow } from './use-data-source-objects';
 import {
@@ -92,8 +91,8 @@ interface DataSourceObjectsTableProps {
   /** Called when the user applies or clears a single column's filter. */
   onSetFilter: (key: string, value: string) => void;
   /** Per-data-source index-column visibility (persisted by the page). */
-  columnVisibility: VisibilityState;
-  onColumnVisibilityChange: OnChangeFn<VisibilityState>;
+  columnVisibility: ColumnVisibilityState;
+  onColumnVisibilityChange: OnChangeFn<ColumnVisibilityState>;
   /** Open the object in the detail drawer (row click + chevron). */
   onOpenObject: (row: DataSourceObjectRow) => void;
 }
@@ -183,7 +182,8 @@ export function DataSourceObjectsTable({
     ],
   );
 
-  const table = useReactTable({
+  const table = useTable({
+    features: dataSourceObjectsTableFeatures,
     data: rows,
     columns,
     state: { sorting, pagination, expanded, columnVisibility, columnSizing },
@@ -202,8 +202,6 @@ export function DataSourceObjectsTable({
     columnResizeMode: 'onChange',
     rowCount: total,
     getRowId: row => row.id,
-    getCoreRowModel: getCoreRowModel(),
-    getExpandedRowModel: getExpandedRowModel(),
   });
 
   const { pageIndex, pageSize } = pagination;

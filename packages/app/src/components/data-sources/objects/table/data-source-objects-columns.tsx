@@ -14,7 +14,17 @@
  * limitations under the License.
  */
 
-import { createColumnHelper } from '@tanstack/react-table';
+import {
+  columnResizingFeature,
+  columnSizingFeature,
+  columnVisibilityFeature,
+  createColumnHelper,
+  createExpandedRowModel,
+  rowExpandingFeature,
+  rowPaginationFeature,
+  rowSortingFeature,
+  tableFeatures,
+} from '@tanstack/react-table';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { Badge } from '@roadiehq/ui/badge';
 import { Button } from '@roadiehq/ui/button';
@@ -32,7 +42,24 @@ import { CellTooltip } from './cell-tooltip';
 import { ColumnHeader } from './column-header';
 import { ContextGroupsCell } from './context-groups-cell';
 
-const columnHelper = createColumnHelper<DataSourceObjectRow>();
+/**
+ * Sorting and pagination are server-side (`manualSorting` / `manualPagination`),
+ * so only the expanded row model runs on the client.
+ */
+export const dataSourceObjectsTableFeatures = tableFeatures({
+  columnSizingFeature,
+  columnResizingFeature,
+  columnVisibilityFeature,
+  rowExpandingFeature,
+  rowPaginationFeature,
+  rowSortingFeature,
+  expandedRowModel: createExpandedRowModel(),
+});
+
+const columnHelper = createColumnHelper<
+  typeof dataSourceObjectsTableFeatures,
+  DataSourceObjectRow
+>();
 
 /** Pseudo index key the backend accepts for filtering by context-group title. */
 export const CONTEXT_GROUP_FILTER_KEY = 'contextGroupTitle';
@@ -81,7 +108,7 @@ export function dataSourceObjectsColumns({
   titleIndex,
   subtitleIndex,
 }: DataSourceObjectsColumnsOptions) {
-  return [
+  return columnHelper.columns([
     columnHelper.display({
       id: 'expand',
       enableHiding: false,
@@ -369,5 +396,5 @@ export function dataSourceObjectsColumns({
         },
       }),
     ),
-  ];
+  ]);
 }

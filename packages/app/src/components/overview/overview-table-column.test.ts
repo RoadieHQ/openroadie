@@ -1,6 +1,7 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import type { ColumnConfig } from './overview-config';
 import { toColumnDef } from './overview-table-column';
+import type { OverviewTableFeatures } from './overview-table-features';
 
 interface Widget {
   id: string;
@@ -29,7 +30,10 @@ describe('toColumnDef', () => {
       },
     };
 
-    const column = toColumnDef(config, createColumnHelper<Widget>());
+    const column = toColumnDef(
+      config,
+      createColumnHelper<OverviewTableFeatures, Widget>(),
+    );
 
     expect(column.enableHiding).toBe(true);
     expect(column.enableGlobalFilter).toBe(false);

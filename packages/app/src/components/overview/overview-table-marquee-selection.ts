@@ -1,4 +1,5 @@
-import type { RowSelectionState, Table } from '@tanstack/react-table';
+import type { RowData, RowSelectionState, Table } from '@tanstack/react-table';
+import type { OverviewTableFeatures } from './overview-table-features';
 
 /**
  * Generic marquee (drag-select) geometry helpers for {@link OverviewTable}.
@@ -115,8 +116,8 @@ export function getIntersectingRowIds(
   return rowIds;
 }
 
-export function applyMarqueeRowSelection<T>(
-  table: Table<T>,
+export function applyMarqueeRowSelection<T extends RowData>(
+  table: Table<OverviewTableFeatures, T>,
   rowIds: string[],
   mode: 'replace' | 'add',
 ): void {
@@ -138,8 +139,8 @@ export function applyMarqueeRowSelection<T>(
   table.setRowSelection(rowIdsToSelectionState(rowIds));
 }
 
-export function getMarqueeAnchorRowId<T>(
-  table: Table<T>,
+export function getMarqueeAnchorRowId<T extends RowData>(
+  table: Table<OverviewTableFeatures, T>,
   rowIds: string[],
 ): string {
   if (rowIds.length === 0) {

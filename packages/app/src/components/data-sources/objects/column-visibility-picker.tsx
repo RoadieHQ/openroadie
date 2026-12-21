@@ -23,12 +23,12 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@roadiehq/ui/dropdown-menu';
-import type { VisibilityState } from '@tanstack/react-table';
+import type { ColumnVisibilityState } from '@tanstack/react-table';
 
 interface ColumnVisibilityPickerProps {
   /** Toggleable index-column ids; built-in columns are always shown. */
   columnIds: string[];
-  columnVisibility: VisibilityState;
+  columnVisibility: ColumnVisibilityState;
   onColumnVisibleChange: (columnId: string, visible: boolean) => void;
 }
 

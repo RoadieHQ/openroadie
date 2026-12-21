@@ -1,5 +1,4 @@
 import { Columns3 } from 'lucide-react';
-import type { Table } from '@tanstack/react-table';
 import { Button } from '@roadiehq/ui/button';
 import {
   DropdownMenu,
@@ -18,15 +17,25 @@ import {
   TooltipTrigger,
 } from '@roadiehq/ui/tooltip';
 
-export interface TableViewOptionsProps<T> {
-  table: Table<T>;
+/**
+ * The slice of a TanStack column this menu touches. Structural rather than
+ * `Column<TFeatures, T>` so any table that registers `columnVisibilityFeature`
+ * can pass itself in, whatever else its feature set holds.
+ */
+interface HideableColumn {
+  id: string;
+  columnDef: { header?: unknown; meta?: unknown };
+  getCanHide: () => boolean;
+  getIsVisible: () => boolean;
+  toggleVisibility: (value?: boolean) => void;
+}
+
+export interface TableViewOptionsProps {
+  table: { getAllLeafColumns: () => HideableColumn[] };
   onReset?: () => void;
 }
 
-function columnLabel(column: {
-  id: string;
-  columnDef: { header?: unknown; meta?: unknown };
-}): string {
+function columnLabel(column: HideableColumn): string {
   const meta = column.columnDef.meta;
   if (
     typeof meta === 'object' &&
@@ -41,10 +50,10 @@ function columnLabel(column: {
     : column.id;
 }
 
-export function TableViewOptions<T>({
+export function TableViewOptions({
   table,
   onReset,
-}: TableViewOptionsProps<T>): JSX.Element | null {
+}: TableViewOptionsProps): JSX.Element | null {
   const columns = table
     .getAllLeafColumns()
     .filter(column => column.getCanHide());

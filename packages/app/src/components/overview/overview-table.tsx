@@ -10,19 +10,17 @@ import {
   type ReactNode,
 } from 'react';
 import {
-  useReactTable,
-  getCoreRowModel,
-  getSortedRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
+  useTable,
   flexRender,
   createColumnHelper,
   functionalUpdate,
+  type ColumnVisibilityState,
+  type ReactTable,
   type Row,
+  type RowData,
   type RowSelectionState,
   type SortingState,
   type OnChangeFn,
-  type VisibilityState,
 } from '@tanstack/react-table';
 import { TableBody, TableCell, TableHead, TableRow } from '@roadiehq/ui/table';
 import { rowClickFromInteractiveTarget } from './row-click-target';
@@ -46,6 +44,10 @@ import {
 } from '../common';
 import type { ColumnConfig } from './overview-config';
 import { toColumnDef, type OverviewColumnMeta } from './overview-table-column';
+import {
+  overviewTableFeatures,
+  type OverviewTableFeatures,
+} from './overview-table-features';
 import { OverviewTableLoadingView } from './overview-table-loading-view';
 import { handleOverviewRowCheckboxClick } from './overview-table-selection';
 import { useOverviewTableMarqueeSelection } from './use-overview-table-marquee-selection';
@@ -96,8 +98,8 @@ interface OverviewTableCoreProps<T> extends Omit<
   OverviewTableProps<T>,
   'columnDisplay'
 > {
-  columnVisibility?: VisibilityState;
-  onColumnVisibilityChange?: OnChangeFn<VisibilityState>;
+  columnVisibility?: ColumnVisibilityState;
+  onColumnVisibilityChange?: OnChangeFn<ColumnVisibilityState>;
   resetColumnVisibility?: () => void;
 }
 
@@ -108,6 +110,16 @@ function overviewColumnMeta(column: {
 }): OverviewColumnMeta {
   const meta = column.columnDef.meta;
   return (meta as OverviewColumnMeta | undefined) ?? {};
+}
+
+function sameOriginals<T>(
+  previous: readonly T[],
+  rows: readonly { original: T }[],
+): boolean {
+  return (
+    previous.length === rows.length &&
+    rows.every((row, index) => row.original === previous.at(index))
+  );
 }
 
 function OverviewTableCheckbox({
@@ -142,7 +154,7 @@ function rowCheckboxRevealClassName({
   );
 }
 
-export function OverviewTable<T>({
+export function OverviewTable<T extends RowData>({
   columnDisplay,
   ...props
 }: OverviewTableProps<T>): JSX.Element | null {
@@ -155,7 +167,7 @@ export function OverviewTable<T>({
   );
 }
 
-function OverviewTableWithPreferences<T>({
+function OverviewTableWithPreferences<T extends RowData>({
   tableId,
   columns,
   ...props
@@ -167,7 +179,7 @@ function OverviewTableWithPreferences<T>({
   return <OverviewTableCore {...props} columns={columns} {...preferences} />;
 }
 
-function OverviewTableCore<T>({
+function OverviewTableCore<T extends RowData>({
   data,
   columns: columnConfigs,
   getRowId,
@@ -189,10 +201,11 @@ function OverviewTableCore<T>({
   const theadRef = useRef<HTMLTableSectionElement>(null);
   const getFilteredRowCountRef = useRef<() => number>(() => 0);
   const lastSelectedRowIdRef = useRef('');
-  const tableRef = useRef<ReturnType<typeof useReactTable<T>> | null>(null);
-  const handleRowSelectRef = useRef<(row: Row<T>, shiftKey: boolean) => void>(
-    () => {},
-  );
+  const selectedOriginalsRef = useRef<T[]>([]);
+  const tableRef = useRef<ReactTable<OverviewTableFeatures, T> | null>(null);
+  const handleRowSelectRef = useRef<
+    (row: Row<OverviewTableFeatures, T>, shiftKey: boolean) => void
+  >(() => {});
 
   const hasSelection = !!selection;
   const marqueeEnabled = !!selection?.marquee;
@@ -204,7 +217,9 @@ function OverviewTableCore<T>({
   const { columnFilters, onColumnFiltersChange } =
     useOverviewTableFilters(columnConfigs);
 
-  const handleColumnVisibilityChange = useCallback<OnChangeFn<VisibilityState>>(
+  const handleColumnVisibilityChange = useCallback<
+    OnChangeFn<ColumnVisibilityState>
+  >(
     updater => {
       if (!onColumnVisibilityChange) {
         return;
@@ -252,7 +267,7 @@ function OverviewTableCore<T>({
   );
 
   const columns = useMemo(() => {
-    const helper = createColumnHelper<T>();
+    const helper = createColumnHelper<OverviewTableFeatures, T>();
     const compiled = columnConfigs.map(config => toColumnDef(config, helper));
 
     // Selection is rendered as an overlay floating on each row's left face
@@ -300,7 +315,8 @@ function OverviewTableCore<T>({
     getFilteredRowCountRef,
   });
 
-  const table = useReactTable({
+  const table = useTable({
+    features: overviewTableFeatures,
     data,
     columns,
     state: {
@@ -321,11 +337,6 @@ function OverviewTableCore<T>({
     enableRowSelection: hasSelection,
     autoResetPageIndex: false,
     getRowId: (row: T) => getRowId(row),
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    // Page-scroll mode renders every filtered row; omit the pagination model.
-    getPaginationRowModel: paginate ? getPaginationRowModel() : undefined,
   });
 
   tableRef.current = table;
@@ -375,13 +386,18 @@ function OverviewTableCore<T>({
     lastSelectedRowIdRef.current = '';
   }, [selectionResetKey, hasSelection]);
 
-  const selectedOriginals = useMemo(
-    () =>
-      Object.keys(rowSelection).length === 0
-        ? []
-        : table.getFilteredSelectedRowModel().rows.map(row => row.original),
-    [rowSelection, table],
-  );
+  // Only hand `onChange` a new array when the selected originals actually
+  // change. Neither `table` (a new object from `useTable` on every render) nor
+  // the selected row model (rebuilt whenever `data` or the filters get a new
+  // identity, even when nothing is selected) is stable enough to key on, and a
+  // parent that stores the selection in state would re-render forever.
+  const filteredSelectedRows = table.getFilteredSelectedRowModel().rows;
+  if (!sameOriginals(selectedOriginalsRef.current, filteredSelectedRows)) {
+    selectedOriginalsRef.current = filteredSelectedRows.map(
+      row => row.original,
+    );
+  }
+  const selectedOriginals = selectedOriginalsRef.current;
 
   useEffect(() => {
     if (!hasSelection) {
@@ -394,7 +410,7 @@ function OverviewTableCore<T>({
     table.getFilteredRowModel().rows.length;
 
   const filteredRowCount = table.getFilteredRowModel().rows.length;
-  const { pageIndex, pageSize } = table.getState().pagination;
+  const { pageIndex, pageSize } = table.state.pagination;
   const pageCount = table.getPageCount();
 
   const skeletonRows =
@@ -422,7 +438,11 @@ function OverviewTableCore<T>({
     return null;
   }
 
-  const rows = table.getRowModel().rows;
+  // Page-scroll mode renders every filtered row, so it reads the model from
+  // before pagination is applied.
+  const rows = paginate
+    ? table.getRowModel().rows
+    : table.getPrePaginatedRowModel().rows;
 
   const tableElement = (
     <table className={listingTableElementClassName()}>

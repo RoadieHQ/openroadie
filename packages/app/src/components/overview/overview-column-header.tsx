@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
-import type { Column } from '@tanstack/react-table';
+import type { Column, RowData } from '@tanstack/react-table';
 import { TableColumnHeaderMenu } from '../common';
 import { ColumnFilterFacet } from './column-filter-facet';
 import type { TableFilterConfig } from './overview-config';
+import type { OverviewTableFeatures } from './overview-table-features';
 
-interface OverviewColumnHeaderProps<T> {
-  column: Column<T, unknown>;
+interface OverviewColumnHeaderProps<T extends RowData> {
+  column: Column<OverviewTableFeatures, T, unknown>;
   title: ReactNode;
   label: string;
   filter?: TableFilterConfig<T>;
@@ -24,7 +25,7 @@ function selectedValues(value: unknown): string[] {
  * searchable `FacetList` used by the relationships-editor header facets), and
  * hide.
  */
-export function OverviewColumnHeader<T>({
+export function OverviewColumnHeader<T extends RowData>({
   column,
   title,
   label,

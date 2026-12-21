@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
+  columnVisibilityFeature,
   createColumnHelper,
-  getCoreRowModel,
-  useReactTable,
-  type VisibilityState,
+  tableFeatures,
+  useTable,
+  type ColumnVisibilityState,
 } from '@tanstack/react-table';
 import { TableViewOptions } from './table-view-options';
 
@@ -15,8 +16,9 @@ interface Widget {
   updated: string;
 }
 
-const helper = createColumnHelper<Widget>();
-const columns = [
+const features = tableFeatures({ columnVisibilityFeature });
+const helper = createColumnHelper<typeof features, Widget>();
+const columns = helper.columns([
   helper.accessor('name', {
     header: 'Name',
     enableHiding: false,
@@ -30,16 +32,17 @@ const columns = [
     header: 'Updated',
     meta: { label: 'Last updated' },
   }),
-];
+]);
 
 function TableViewOptionsHarness() {
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
-  const table = useReactTable({
+  const [columnVisibility, setColumnVisibility] =
+    useState<ColumnVisibilityState>({});
+  const table = useTable({
+    features,
     data: [{ name: 'Widget', status: 'Ready', updated: 'Today' }],
     columns,
     state: { columnVisibility },
     onColumnVisibilityChange: setColumnVisibility,
-    getCoreRowModel: getCoreRowModel(),
   });
 
   return (

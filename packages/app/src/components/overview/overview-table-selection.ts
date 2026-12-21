@@ -1,4 +1,10 @@
-import type { Row, RowSelectionState, Table } from '@tanstack/react-table';
+import type {
+  Row,
+  RowData,
+  RowSelectionState,
+  Table,
+} from '@tanstack/react-table';
+import type { OverviewTableFeatures } from './overview-table-features';
 
 /**
  * Generic selection helpers for {@link OverviewTable}. Lifted from the Data
@@ -11,11 +17,11 @@ import type { Row, RowSelectionState, Table } from '@tanstack/react-table';
  * Rows between anchor and clicked row in visible table order (inclusive).
  * Uses `getRowModel()` row order — the sorted, paginated rows on screen.
  */
-export function getRowRange<T>(
-  rows: Row<T>[],
+export function getRowRange<T extends RowData>(
+  rows: Row<OverviewTableFeatures, T>[],
   clickedRowId: string,
   anchorRowId: string,
-): Row<T>[] {
+): Row<OverviewTableFeatures, T>[] {
   if (!anchorRowId) {
     return [];
   }
@@ -35,9 +41,9 @@ export function getRowRange<T>(
  * Handle a per-row checkbox click, supporting shift-click range selection
  * (Finder / Gmail pattern) anchored on the last plain click.
  */
-export function handleOverviewRowCheckboxClick<T>(
-  table: Table<T>,
-  row: Row<T>,
+export function handleOverviewRowCheckboxClick<T extends RowData>(
+  table: Table<OverviewTableFeatures, T>,
+  row: Row<OverviewTableFeatures, T>,
   shiftKey: boolean,
   anchorRowIdRef: { current: string },
 ): void {
