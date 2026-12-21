@@ -10,16 +10,16 @@
     "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
-    "@ai-sdk/amazon-bedrock": "^5.0.149",
-    "@ai-sdk/mcp": "^2.0.106",
-    "@modelcontextprotocol/sdk": "^1.32.2",
-    "ai": "^7.0.183",
+    "@ai-sdk/amazon-bedrock": "^5.0.167",
+    "@ai-sdk/mcp": "^2.0.119",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "ai": "^7.1.14",
     "zod": "^4.1.8"
   },
   "devDependencies": {
     "eslint": "^9.39.4",
     "prettier": "^3",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "vitest": "^5.1.2"
   }
 }
