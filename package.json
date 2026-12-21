@@ -39,7 +39,7 @@
   },
   "resolutions": {
     "@roadiehq/core-plugin-api": "workspace:^",
-    "@opentelemetry/core": "^2.8.0",
+    "@opentelemetry/core": "^3.2.0",
     "dockerode/uuid": "^11.1.1",
     "git-url-parse": ">=16.1.0",
     "js-cookie": "^3.0.7",
