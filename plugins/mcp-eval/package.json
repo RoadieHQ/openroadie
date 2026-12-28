@@ -10,10 +10,10 @@
     "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
-    "@ai-sdk/amazon-bedrock": "^5.0.167",
-    "@ai-sdk/mcp": "^2.0.119",
+    "@ai-sdk/amazon-bedrock": "^5.0.172",
+    "@ai-sdk/mcp": "^2.0.122",
     "@modelcontextprotocol/sdk": "^1.32.3",
-    "ai": "^7.1.14",
+    "ai": "^7.1.20",
     "zod": "^4.1.8"
   },
   "devDependencies": {
