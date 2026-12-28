@@ -23,7 +23,7 @@
     "postpack": "roadie-cli package postpack"
   },
   "devDependencies": {
-    "@types/express": "^4.17.6",
+    "@types/express": "^5.0.6",
     "vitest": "^5.1.2"
   },
   "dependencies": {
@@ -31,7 +31,7 @@
     "@ai-sdk/provider": "^4.0.43",
     "@roadiehq/extensions-api": "workspace:^",
     "ai": "^7.1.14",
-    "express": "^4.17.1",
+    "express": "^5.3.0",
     "zod": "^4.0.0"
   },
   "files": [

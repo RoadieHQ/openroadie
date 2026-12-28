@@ -30,9 +30,9 @@
     "@roadiehq/secrets-node": "workspace:^",
     "@roadiehq/types": "workspace:^",
     "@roadiehq/workspaces-backend": "workspace:^",
-    "@types/express": "^4.17.6",
+    "@types/express": "^5.0.6",
     "body-parser": "^2.4.0",
-    "express": "^4.17.1",
+    "express": "^5.3.0",
     "express-promise-router": "^4.1.0",
     "knex": "^3.1.0",
     "lodash": "^4.17.21"
