@@ -38,7 +38,7 @@
     "@roadiehq/scopes": "workspace:^",
     "@roadiehq/types": "workspace:^",
     "@roadiehq/workspaces-backend": "workspace:^",
-    "express": "^4.17.1",
+    "express": "^5.3.0",
     "express-promise-router": "^4.1.0",
     "nunjucks": "^3.2.4",
     "re2": "^1.27.2",
@@ -47,7 +47,7 @@
   },
   "devDependencies": {
     "@roadiehq/backend-test-utils": "workspace:^",
-    "@types/express": "^4.17.6",
+    "@types/express": "^5.0.6",
     "@types/nunjucks": "^3.2.7",
     "@types/supertest": "^7.2.1",
     "jsonata": "^2.3.0",
